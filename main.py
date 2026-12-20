@@ -1,32 +1,27 @@
-"""Mom Just Learned to Text: The One-Liner.
-
-Writes one line (1-120 chars) to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output).
-"""
+"""MOM IS TEXTING. THE CAPS LOCK IS NOT HER FAULT."""
 
 import os
+from pathlib import Path
 
-LINE = 'HI DEAR THIS IS MOM THE PHONE KEEPS SHOUTING MY WORDS. CALL WHEN YOU GET THIS. LOVE MOM. HOW DO I STOP'
+LINE = "HI DEAR THIS IS MOM THE PHONE KEEPS SHOUTING MY WORDS. CALL WHEN YOU GET THIS. LOVE MOM. HOW DO I STOP"
+MAX_CHARS = 120
 
 
-def validate(line):
-    if not line.strip():
-        raise ValueError("entry is empty or only whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 120:
-        raise ValueError("entry must be 1-120 characters, got %d" % len(line))
-    line.encode("utf-8")
-    return line
+def verify(msg):
+    """One shouted line only; mom never found the enter key anyway."""
+    if not msg.strip():
+        raise ValueError("mom's message arrived blank")
+    if "\n" in msg or "\r" in msg:
+        raise ValueError("mom sent one line, keep it that way")
+    if len(msg) > MAX_CHARS:
+        raise ValueError(f"{len(msg)} chars exceeds {MAX_CHARS}")
 
 
 def main():
-    line = validate(LINE.strip())
-    assert 1 <= len(line) <= 120
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(line.rstrip() + "\n")
+    verify(LINE)
+    dest = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
